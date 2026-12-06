@@ -1,0 +1,16 @@
+# BUGS_AND_ISSUES.md
+
+> Tracks discovered repository gaps, environmental blockers, design conflicts, and runtime bugs. Resolved items are retained and marked `Resolved`.
+
+---
+
+| ID | Severity | Status | Summary | Details / Reproduction | Impact & Resolution / Workaround |
+| --- | --- | --- | --- | --- | --- |
+| **ISS-001** | Medium | Open (Owner Input) | FreshBox reference screenshot missing from `ref/` | `ref/DESIGN.md` references a 735 × 919 px screenshot, but `ref/` contains `DESIGN.md`, `PROJECT_OVERVIEW.md`, and the Freshora logo PNG only. | Storefront design relies on `ref/DESIGN.md` text specifications. |
+| **ISS-002** | High | **Resolved** (2026-12-04) | Node.js / npm missing in Phase 1 | Previously absent from PATH. Verified on 2026-12-04: `node v26.14.0`, `npm 11.21.3`, `node_modules` and `package-lock.json` present. | Note: `npm.ps1` is blocked by Windows PowerShell ExecutionPolicy; use `npm.cmd` instead. |
+| **ISS-003** | High | Open (Owner Decision) | Brand color palette conflict (`DESIGN.md` vs Candidate Logo) | `ref/DESIGN.md` specifies Navy (`#142D4B`) + Yellow (`#F5B51B`); Freshora logo uses Forest/Leaf Green + Citrus Orange on Cream. | Recorded as `DEC-001`. Preserving logo untouched and keeping tokens centralized in `tailwind.config.js`. |
+| **ISS-004** | Medium | Open | No dedicated `.git` repo in `FRESHORA/` | `git status` resolves to parent user home directory because `FRESHORA/` has no `.git` folder. | Initialize `git init` inside `FRESHORA/` only if/when owner approves. |
+| **ISS-005** | Low | Open (Lint Warning) | 2 ESLint `react-refresh/only-export-components` warnings | `ToastContext.jsx` and `AuthContext.jsx` export both Provider components and `useToast`/`useAuth` hooks. | 0 errors; non-blocking. Can extract hooks or configure rule cleanly if desired. |
+| **ISS-006** | Medium | **Resolved** (2026-12-04) | Vite build chunk > 500 kB (`553.11 kB`) | `npm.cmd run build` built cleanly with 1 chunk warning because `App.jsx` eagerly imports all 15 admin pages. | Resolved via `React.lazy` / `Suspense` route-level code splitting in `src/App.jsx` (main chunk now `440.85 kB`). |
+| **ISS-007** | High | **Code Resolved (Pending Owner SQL Run)** | Missing Customer Tables, Safe RPCs & Route Separation | Phase 1 `database_setup.sql` lacked `cart_items`, `wishlist_items`, `product_reviews`, `orders.idempotency_key`/`guest_token_hash`, public `business_settings`/`delivery_*` reads, and `orders.admin_notes` customer exclusion; Phase 1 Admin owned `/` and `/login`. | Admin moved cleanly to `/admin/*`; additive `phase2_customer_migration.sql` authored and awaiting manual owner execution in Supabase SQL Editor. |
+| **ISS-008** | High | **Code Resolved (Pending Owner SQL Run)** | Admin vs Staff Access Boundary & Missing Operational Assignment/Support Tables | Previously `AuthContext` allowed any user with `roles.length > 0` into `/admin/*`; `StaffRolesPage.jsx` lacked custom role/override/lifecycle controls; `orders` lacked staff assignment/prep-note columns; and `support_tickets`/`delivery_assignments` did not exist. | Resolved in code & SQL via `phase3_staff_migration.sql`, `AuthContext.jsx` (`admin.panel.access`), `StaffRolesPage.jsx`, and `/staff/*` modules. Awaits manual owner execution of `phase3_staff_migration.sql` in Supabase SQL Editor. |

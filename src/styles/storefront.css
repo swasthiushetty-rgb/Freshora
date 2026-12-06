@@ -1,0 +1,99 @@
+/* ============================================================================
+ * FRESHORA STOREFRONT THEME (Stage 5)
+ * Palette: Orange #F97316, Rose #E11D48, Green #276738, Emerald #10B981,
+ *          Cream #FFF9F0, Dark Bg #0B1220
+ * ========================================================================== */
+
+.store-aurora {
+  background-color: #FFF9F0;
+  background-image:
+    radial-gradient(at 8% 12%, rgba(249, 115, 22, 0.14) 0px, transparent 50%),
+    radial-gradient(at 92% 10%, rgba(225, 29, 72, 0.08) 0px, transparent 45%),
+    radial-gradient(at 78% 85%, rgba(16, 185, 129, 0.12) 0px, transparent 48%);
+}
+
+.dark .store-aurora {
+  background-color: #0B1220;
+  background-image:
+    radial-gradient(at 10% 10%, rgba(249, 115, 22, 0.16) 0px, transparent 45%),
+    radial-gradient(at 90% 12%, rgba(225, 29, 72, 0.12) 0px, transparent 45%),
+    radial-gradient(at 80% 85%, rgba(16, 185, 129, 0.12) 0px, transparent 45%);
+}
+
+.store-glass {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(237, 228, 214, 0.85);
+}
+
+.dark .store-glass {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.store-btn-grad {
+  background: linear-gradient(135deg, #F97316 0%, #E11D48 100%);
+  color: #FFFFFF;
+  box-shadow: 0 10px 25px -6px rgba(249, 115, 22, 0.4);
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.store-btn-grad:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.store-btn-grad:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Scroll Reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* CSS-only infinite marquee */
+@keyframes storeMarquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.store-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: storeMarquee 28s linear infinite;
+}
+
+.store-marquee:hover .store-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes storeWordIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.store-word-reveal {
+  display: inline-block;
+  animation: storeWordIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
