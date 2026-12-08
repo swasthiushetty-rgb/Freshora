@@ -24,6 +24,19 @@ function loadRazorpayScript() {
  * Opens Razorpay for an existing order.
  * Resolves { paid: true } on success, { paid: false, dismissed: true } if closed.
  */
+async function extractInvokeError(err, data, fallback) {
+  if (data?.error) return data.error;
+  if (err?.context && typeof err.context.json === 'function') {
+    try {
+      const body = await err.context.json();
+      if (body?.error) return body.error;
+    } catch {
+      // Ignore non-JSON body
+    }
+  }
+  return err?.message || fallback;
+}
+
 export async function payOrderWithRazorpay({ orderId, customer }) {
   await loadRazorpayScript();
 
@@ -32,16 +45,18 @@ export async function payOrderWithRazorpay({ orderId, customer }) {
     { body: { order_id: orderId } }
   );
   if (createErr || created?.error) {
-    throw new Error(created?.error || createErr?.message || 'Could not start online payment.');
+    const msg = await extractInvokeError(createErr, created, 'Could not start online payment.');
+    console.error('[Razorpay] create-order failed:', msg, createErr?.context?.status);
+    throw new Error(msg);
   }
 
   return new Promise((resolve, reject) => {
     const rzp = new window.Razorpay({
       key: created.key_id,
-      amount: created.amount,
+      amount: created.amount_paise ?? created.amount,
       currency: created.currency,
       name: 'Freshora',
-      description: `Order ${created.order_number}`,
+      description: `Order ${created.order_number || orderId}`,
       order_id: created.razorpay_order_id,
       prefill: {
         name: customer?.name || '',
@@ -63,7 +78,13 @@ export async function payOrderWithRazorpay({ orderId, customer }) {
             }
           );
           if (verifyErr || verified?.error) {
-            throw new Error(verified?.error || verifyErr?.message || 'Payment verification failed.');
+            const msg = await extractInvokeError(
+              verifyErr,
+              verified,
+              'Payment verification failed.'
+            );
+            console.error('[Razorpay] verify-payment failed:', msg, verifyErr?.context?.status);
+            throw new Error(msg);
           }
           resolve({ paid: true });
         } catch (err) {

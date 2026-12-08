@@ -125,13 +125,41 @@ export function ProductDetailPage() {
       : null,
   });
 
+  const [imgError, setImgError] = useState(false);
+
   const images = useMemo(() => {
-    if (!product?.product_images) return [];
-    return [...product.product_images].sort((a, b) => {
-      if (a.is_primary !== b.is_primary) return a.is_primary ? -1 : 1;
-      return (a.display_order || 0) - (b.display_order || 0);
-    });
+    const list = Array.isArray(product?.product_images) ? [...product.product_images] : [];
+    const normalized = list
+      .sort((a, b) => {
+        if (a.is_primary !== b.is_primary) return a.is_primary ? -1 : 1;
+        return (a.display_order || 0) - (b.display_order || 0);
+      })
+      .map((img) => {
+        let resolvedUrl = img.public_url || img.image_url || img.url || '';
+        if (!resolvedUrl && img.storage_path && supabase) {
+          const { data: pub } = supabase.storage
+            .from('product-images')
+            .getPublicUrl(img.storage_path);
+          resolvedUrl = pub?.publicUrl || '';
+        }
+        return { ...img, public_url: resolvedUrl };
+      })
+      .filter((img) => Boolean(img.public_url));
+
+    if (normalized.length === 0 && product?.image_url) {
+      normalized.push({
+        id: 'primary-fallback',
+        public_url: product.image_url,
+        alt_text: product.name,
+        is_primary: true,
+      });
+    }
+    return normalized;
   }, [product]);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [activeImgIdx, slug]);
 
   const optionGroups = useMemo(() => {
     if (!product?.product_option_group_links) return [];
@@ -225,10 +253,11 @@ export function ProductDetailPage() {
         {/* Image Gallery */}
         <div className="lg:col-span-6 space-y-3">
           <div className="aspect-[4/3] w-full overflow-hidden rounded-3xl border border-beige bg-white">
-            {images[activeImgIdx] ? (
+            {images[activeImgIdx] && !imgError ? (
               <img
                 src={images[activeImgIdx].public_url}
                 alt={images[activeImgIdx].alt_text || product.name}
+                onError={() => setImgError(true)}
                 className="w-full h-full object-cover"
               />
             ) : (
