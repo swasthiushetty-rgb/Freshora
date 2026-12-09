@@ -377,11 +377,11 @@ export function GuestTrackOrderPage() {
   return (
     <div className="max-w-[800px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       <div>
-        <h1 className="font-heading text-3xl font-extrabold text-navy">Track Guest Order</h1>
+        <h1 className="font-heading text-3xl font-extrabold text-navy">Track Order</h1>
         <p className="text-sm text-muted mt-1">
-          Enter your order reference and private guest tracking token. Signed-in customers can view
-          orders directly under{' '}
-          <Link to="/account/orders" className="font-bold text-navy underline">
+          Enter your order reference number to track your order. Signed-in customers can also view
+          orders under{' '}
+          <Link to="/customer/orders" className="font-bold text-navy underline">
             My Orders
           </Link>
           .
@@ -395,21 +395,13 @@ export function GuestTrackOrderPage() {
         }}
         className="rounded-3xl border border-beige bg-white p-6 space-y-4"
       >
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4">
           <Field id="trk-ord" label="Order Reference" required>
             <Input
               id="trk-ord"
               placeholder="FRS-YYYYMMDD-XXXXXX"
               value={orderNumber}
               onChange={(e) => setOrderNumber(e.target.value)}
-            />
-          </Field>
-          <Field id="trk-tok" label="Guest Tracking Token" required>
-            <Input
-              id="trk-tok"
-              placeholder="Paste tracking token"
-              value={token}
-              onChange={(e) => setToken(e.target.value)}
             />
           </Field>
         </div>

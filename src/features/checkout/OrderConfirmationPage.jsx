@@ -75,9 +75,16 @@ export function OrderConfirmationPage() {
           </div>
         )}
 
-        <div className="flex flex-wrap justify-center gap-3 pt-2">
+        <div className="flex flex-wrap justify-center gap-3 pt-2 print:hidden">
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="rounded-full bg-[#F6A81C] px-6 py-2.5 text-sm font-extrabold text-[#12365C] hover:bg-[#F6A81C]/90 transition-colors"
+          >
+            Download / Print Receipt (PDF)
+          </button>
           <Link
-            to={guestToken ? `/track-order?order=${encodeURIComponent(orderRef)}&token=${encodeURIComponent(guestToken)}` : `/account/orders/${encodeURIComponent(orderRef)}`}
+            to={guestToken ? `/track-order?order=${encodeURIComponent(orderRef)}` : `/customer/orders/${encodeURIComponent(orderRef)}`}
             className="rounded-full bg-navy px-6 py-2.5 text-sm font-bold text-white"
           >
             Track Order

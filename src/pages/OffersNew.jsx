@@ -47,7 +47,7 @@ export default function Offers({ onNavigate = (p) => window.location.assign(p) }
     if (ok) setTimeout(() => setCopied(""), 2000);
   };
 
-  const useInCart = (code) => {
+  const handleUseInCart = (code) => {
     localStorage.setItem("fr_applied_coupon", JSON.stringify(code));
     onNavigate("/cart");
   };
@@ -102,7 +102,7 @@ export default function Offers({ onNavigate = (p) => window.location.assign(p) }
                   )}
                   {copied === c.code ? "Copied" : "Copy code"}
                 </button>
-                <button type="button" className="of-btn" onClick={() => useInCart(c.code)}>
+                <button type="button" className="of-btn" onClick={() => handleUseInCart(c.code)}>
                   Use in cart
                 </button>
               </div>

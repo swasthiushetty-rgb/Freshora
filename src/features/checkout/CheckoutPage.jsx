@@ -48,7 +48,13 @@ export function CheckoutPage() {
   const [scheduledDate, setScheduledDate] = useState(new Date().toISOString().slice(0, 10));
   const [customerNotes, setCustomerNotes] = useState('');
 
-  const [couponInput, setCouponInput] = useState('');
+  const [couponInput, setCouponInput] = useState(() => {
+    try {
+      return new URLSearchParams(window.location.search).get('coupon') || '';
+    } catch {
+      return '';
+    }
+  });
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [couponError, setCouponError] = useState(null);
   const [checkingCoupon, setCheckingCoupon] = useState(false);

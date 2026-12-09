@@ -319,12 +319,6 @@ export function ProductDetailPage() {
             </div>
           )}
 
-          <AllergenNotice
-            allergens={product.allergens}
-            verified={product.allergen_verified}
-            note={product.allergen_note}
-          />
-
           <NutritionSummary product={product} />
 
           <OptionGroupSelector
