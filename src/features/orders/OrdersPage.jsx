@@ -61,6 +61,23 @@ export function OrdersPage() {
     loadOrders();
   }, [loadOrders]);
 
+  useEffect(() => {
+    if (!supabase) return undefined;
+    const channel = supabase
+      .channel('admin-orders-realtime')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'orders' },
+        () => {
+          loadOrders();
+        }
+      )
+      .subscribe();
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [loadOrders]);
+
   const openOrderDetail = async (order) => {
     setDetailLoading(true);
     setSelectedOrder({ ...order, items: [], history: [] });
