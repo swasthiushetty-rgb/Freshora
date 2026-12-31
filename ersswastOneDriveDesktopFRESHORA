@@ -1,0 +1,12 @@
+warning: in the working copy of '.ai/DEPLOYMENT.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'phase3_staff_migration.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/features/checkout/CheckoutPage.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/features/checkout/OrderConfirmationPage.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/features/product-detail/ProductDetailPage.jsx', LF will be replaced by CRLF the next time Git touches it
+ .ai/DEPLOYMENT.md                                 |   66 [32m+[m[31m-[m
+ phase3_staff_migration.sql                        | 1538 [32m+[m[31m--------------------[m
+ src/features/checkout/CheckoutPage.jsx            |    8 [32m+[m[31m-[m
+ src/features/checkout/OrderConfirmationPage.jsx   |   11 [32m+[m[31m-[m
+ src/features/product-detail/ProductDetailPage.jsx |    6 [31m-[m
+ src/pages/OffersNew.jsx                           |    4 [32m+[m[31m-[m
+ 6 files changed, 78 insertions(+), 1555 deletions(-)

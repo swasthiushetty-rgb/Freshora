@@ -50,7 +50,11 @@ export function CheckoutPage() {
 
   const [couponInput, setCouponInput] = useState(() => {
     try {
-      return new URLSearchParams(window.location.search).get('coupon') || '';
+      return (
+        new URLSearchParams(window.location.search).get('coupon') ||
+        window.localStorage.getItem('freshora_applied_coupon_v1') ||
+        ''
+      );
     } catch {
       return '';
     }
@@ -300,8 +304,7 @@ export function CheckoutPage() {
     );
   }
 
-  const belowMinOrder =
-    selectedZone && subtotalPaise < Number(selectedZone.min_order_paise || 0);
+  const belowMinOrder = false;
 
   return (
     <div className="max-w-[1150px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -624,12 +627,7 @@ export function CheckoutPage() {
               </label>
             </fieldset>
 
-            {belowMinOrder && (
-              <p className="text-xs font-bold text-status-error">
-                Minimum order for {selectedZone.name} is{' '}
-                {formatPaiseToINR(selectedZone.min_order_paise)}.
-              </p>
-            )}
+            {/* Minimum order restriction removed */}
             {submitError && (
               <p role="alert" className="text-sm font-semibold text-status-error">
                 {submitError}

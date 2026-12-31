@@ -64,6 +64,18 @@ export async function payOrderWithRazorpay({ orderId, customer }) {
         contact: customer?.phone || '',
       },
       theme: { color: '#142D4B' },
+      config: {
+        display: {
+          blocks: {
+            upi: {
+              name: 'UPI (Google Pay, PhonePe, Paytm, QR)',
+              instruments: [{ method: 'upi' }],
+            },
+          },
+          sequence: ['block.upi'],
+          preferences: { show_default_blocks: true },
+        },
+      },
       handler: async (response) => {
         try {
           const { data: verified, error: verifyErr } = await supabase.functions.invoke(
@@ -86,7 +98,7 @@ export async function payOrderWithRazorpay({ orderId, customer }) {
             console.error('[Razorpay] verify-payment failed:', msg, verifyErr?.context?.status);
             throw new Error(msg);
           }
-          resolve({ paid: true });
+          resolve({ paid: true, paymentId: response.razorpay_payment_id });
         } catch (err) {
           reject(err);
         }

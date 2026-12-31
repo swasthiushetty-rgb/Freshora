@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { RotateCcw, Search, Star } from 'lucide-react';
+import { CheckCircle2, RotateCcw, Search, Star } from 'lucide-react';
 import { supabase } from '../../lib/supabase/client';
 import { useDocumentMeta } from '../../lib/seo/useDocumentMeta';
 import { formatISTDateTime, formatPaiseToINR } from '../../lib/formatting/formatters';
@@ -26,13 +26,61 @@ const CUSTOMER_STATUS_LABELS = {
   rejected: 'Unable to fulfill',
 };
 
-function OrderStatusTimeline({ status, history = [] }) {
+const TRACKER_STAGES = [
+  { key: 'placed', label: 'ORDER PLACED' },
+  { key: 'payment', label: 'PAYMENT CONFIRMED' },
+  { key: 'accepted', label: 'ORDER ACCEPTED' },
+  { key: 'preparing', label: 'PREPARING YOUR JUICE' },
+  { key: 'ready', label: 'READY FOR PICKUP' },
+  { key: 'out_for_delivery', label: 'OUT FOR DELIVERY' },
+  { key: 'delivered', label: 'DELIVERED' },
+];
+
+function getStageIndex(status, paymentStatus) {
+  const s = String(status || '').toLowerCase();
+  if (s === 'delivered') return 6;
+  if (s === 'out_for_delivery') return 5;
+  if (s === 'ready') return 4;
+  if (s === 'preparing') return 3;
+  if (s === 'accepted' || s === 'confirmed') return 2;
+  if (String(paymentStatus || '').toLowerCase() === 'paid') return 1;
+  return 0;
+}
+
+function OrderStatusTimeline({ status, paymentStatus, history = [] }) {
+  const currentIdx = getStageIndex(status, paymentStatus);
   return (
     <div className="rounded-2xl border border-beige bg-white p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-heading text-lg font-extrabold text-navy">Order Status</h2>
         <StatusBadge status={status} label={CUSTOMER_STATUS_LABELS[status] || status} />
       </div>
+      <ol className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 pt-1">
+        {TRACKER_STAGES.map((stage, idx) => {
+          const completed = idx < currentIdx;
+          const current = idx === currentIdx;
+          return (
+            <li
+              key={stage.key}
+              className={`rounded-xl border p-2.5 text-[11px] font-bold flex items-center gap-1.5 ${
+                current
+                  ? 'border-[#F6A81C] bg-[#F6A81C]/15 text-[#12365C]'
+                  : completed
+                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                    : 'border-beige bg-cream/40 text-muted'
+              }`}
+            >
+              <CheckCircle2
+                className={`w-3.5 h-3.5 shrink-0 ${
+                  completed ? 'text-emerald-600' : current ? 'text-[#F6A81C]' : 'text-muted/50'
+                }`}
+                aria-hidden="true"
+              />
+              <span className="leading-tight">{stage.label}</span>
+            </li>
+          );
+        })}
+      </ol>
       {history.length === 0 ? (
         <p className="text-xs text-muted">Status timeline pending.</p>
       ) : (
@@ -157,6 +205,31 @@ export function OrderDetailTrackingPage() {
       .catch((err) => setError(err.message || 'Unable to load order details.'))
       .finally(() => setLoading(false));
   }, [orderRef]);
+
+  useEffect(() => {
+    if (!supabase || !order?.id) return undefined;
+    const channel = supabase
+      .channel(`order-track-${order.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'orders',
+          filter: `id=eq.${order.id}`,
+        },
+        (payload) => {
+          if (payload?.new) {
+            setOrder((prev) => (prev ? { ...prev, ...payload.new } : prev));
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [order?.id]);
 
   const handleReorder = async () => {
     if (!order?.items?.length) return;
@@ -336,35 +409,61 @@ export function OrderDetailTrackingPage() {
 
 export function GuestTrackOrderPage() {
   useDocumentMeta({ title: 'Track Order' });
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [orderNumber, setOrderNumber] = useState(searchParams.get('order') || '');
-  const [token, setToken] = useState(searchParams.get('token') || '');
+  const [token] = useState(searchParams.get('token') || '');
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  const performLookup = useCallback(async (ordNo, tok) => {
-    if (!ordNo.trim() || !tok.trim() || !supabase) return;
-    setLoading(true);
-    setError(null);
-    try {
-      const { data, error: err } = await supabase.rpc('get_guest_order_detail', {
-        p_order_number: ordNo.trim(),
-        p_tracking_token: tok.trim(),
-      });
-      if (err) throw err;
-      if (!data) {
-        setOrder(null);
-        setError('No matching order found for that order reference and tracking token.');
-      } else {
-        setOrder(data);
+  const performLookup = useCallback(
+    async (ordNo, tok) => {
+      const cleanId = String(ordNo || '').trim().toUpperCase();
+      if (!cleanId) {
+        setError('Please enter your Order ID');
+        return;
       }
-    } catch (err) {
-      setError(err.message || 'Unable to check order status.');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+      if (!supabase) return;
+      setLoading(true);
+      setError(null);
+      try {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+
+        if (user) {
+          const { data: myOrder, error: myErr } = await supabase.rpc('get_my_order_detail', {
+            p_order_number: cleanId,
+          });
+          if (!myErr && myOrder) {
+            navigate(`/customer/orders/${encodeURIComponent(cleanId)}`);
+            return;
+          }
+        }
+
+        if (tok && tok.trim()) {
+          const { data, error: err } = await supabase.rpc('get_guest_order_detail', {
+            p_order_number: cleanId,
+            p_tracking_token: tok.trim(),
+          });
+          if (err) throw err;
+          if (data) {
+            setOrder(data);
+            return;
+          }
+        }
+
+        setOrder(null);
+        setError('Order not found. Please check your Order ID.');
+      } catch (err) {
+        setError(err.message || 'Order not found. Please check your Order ID.');
+      } finally {
+        setLoading(false);
+      }
+    },
+    [navigate]
+  );
 
   useEffect(() => {
     const qOrd = searchParams.get('order');
@@ -405,7 +504,12 @@ export function GuestTrackOrderPage() {
             />
           </Field>
         </div>
-        <Button type="submit" loading={loading}>
+        <Button
+          type="submit"
+          loading={loading}
+          disabled={loading}
+          onClick={() => performLookup(orderNumber, token)}
+        >
           <Search className="w-4 h-4" aria-hidden="true" />
           Check Status
         </Button>

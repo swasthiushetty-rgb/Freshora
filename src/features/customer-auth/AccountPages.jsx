@@ -155,7 +155,16 @@ export function AccountOverviewPage() {
       </section>
 
       {/* Stats Strip */}
-      <div className="grid grid-cols-3 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+        <Link
+          to="/customer/orders"
+          className="rounded-2xl border border-beige bg-white p-4 hover:border-[#F6A81C] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F6A81C]"
+        >
+          <p className="text-xs font-semibold text-muted">Total orders</p>
+          <p className="font-heading text-2xl font-extrabold text-[#12365C] mt-1">
+            {orders.length}
+          </p>
+        </Link>
         <Link
           to="/customer/orders"
           className="rounded-2xl border border-beige bg-white p-4 hover:border-[#F6A81C] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F6A81C]"

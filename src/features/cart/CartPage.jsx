@@ -66,6 +66,11 @@ export function CartPage() {
         code: data.code || trimmed,
         discount_paise: Number(data.discount_paise || 0),
       });
+      try {
+        window.localStorage.setItem('freshora_applied_coupon_v1', data.code || trimmed);
+      } catch {
+        // Ignore storage errors
+      }
       setCouponInput('');
     } catch {
       setCouponError('Unable to validate coupon right now. Please try again.');
@@ -297,7 +302,14 @@ export function CartPage() {
                     {appliedCoupon.code} (-{formatPaiseToINR(appliedCoupon.discount_paise)})
                     <button
                       type="button"
-                      onClick={() => setAppliedCoupon(null)}
+                      onClick={() => {
+                        setAppliedCoupon(null);
+                        try {
+                          window.localStorage.removeItem('freshora_applied_coupon_v1');
+                        } catch {
+                          // Ignore storage errors
+                        }
+                      }}
                       aria-label="Remove coupon"
                       className="hover:text-rose-600"
                     >
